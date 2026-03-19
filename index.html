@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Roleta Premiada - Pizzaria</title>
+<style>
+body {
+    text-align: center;
+    font-family: Arial;
+    background: #111;
+    color: #fff;
+}
+
+canvas {
+    margin-top: 20px;
+    border-radius: 50%;
+}
+
+button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 18px;
+    background: red;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎡 ROLETA PREMIADA 🍕</h1>
+<canvas id="roleta" width="400" height="400"></canvas>
+<br>
+<button onclick="girar()">GIRAR</button>
+
+<h2 id="resultado"></h2>
+
+<script>
+const premios = [
+    {texto:"5% OFF", peso:30},
+    {texto:"10% OFF", peso:20},
+    {texto:"15% OFF", peso:10},
+    {texto:"Refrigerante Grátis", peso:10},
+    {texto:"Borda Recheada", peso:10},
+    {texto:"Pizza Doce", peso:5},
+    {texto:"Frete Grátis", peso:5},
+    {texto:"Tente Novamente", peso:10}
+];
+
+const canvas = document.getElementById("roleta");
+const ctx = canvas.getContext("2d");
+const raio = canvas.width / 2;
+
+function desenhar(){
+    let total = premios.length;
+    let angulo = 2 * Math.PI / total;
+
+    for(let i=0;i<total;i++){
+        ctx.beginPath();
+        ctx.moveTo(raio,raio);
+        ctx.arc(raio,raio,raio,i*angulo,(i+1)*angulo);
+        ctx.fillStyle = i%2==0 ? "#ff0000" : "#ffaa00";
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(raio,raio);
+        ctx.rotate(i*angulo + angulo/2);
+        ctx.fillStyle="#fff";
+        ctx.font="bold 14px Arial";
+        ctx.textAlign="right";
+        ctx.fillText(premios[i].texto, raio - 10, 5);
+        ctx.restore();
+    }
+}
+
+desenhar();
+
+function girar(){
+    let totalPeso = premios.reduce((a,b)=>a+b.peso,0);
+    let sorteio = Math.random() * totalPeso;
+
+    let acumulado = 0;
+    let premioFinal;
+
+    for(let p of premios){
+        acumulado += p.peso;
+        if(sorteio <= acumulado){
+            premioFinal = p.texto;
+            break;
+        }
+    }
+
+    document.getElementById("resultado").innerText =
+        "🎉 Você ganhou: " + premioFinal;
+}
+</script>
+
+</body>
+</html>
